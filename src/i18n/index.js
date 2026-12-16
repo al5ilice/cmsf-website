@@ -205,7 +205,7 @@ export const LANGS = {
             target: "scorecard",
             title: "Reading the result",
             body:
-              "Watch the differential score: spastic, unilateral UMN and hyperkinetic all come out at 3. The net alone does not separate them.\n\nThe green row does. All three features are highly distinguishing for spastic and merely common elsewhere, so spastic is the answer. This is why the colours matter more than the total — read the green row first.",
+              "Watch the differential score: spastic, unilateral UMN and hyperkinetic all come out at 3. The net alone does not separate them.\n\nThe greens do. All three features are highly distinguishing for spastic — the green xx cells — and merely common elsewhere, so spastic is the answer. This is why the colours matter more than the total: count the greens in a column before reading its score.",
           },
           {
             target: "custom-ratings",
@@ -421,7 +421,7 @@ export const LANGS = {
             target: "scorecard",
             title: "Cómo leer el resultado",
             body:
-              "Observe el puntaje diferencial: espástica, MNS unilateral e hipercinética quedan las tres en 3. El puntaje por sí solo no las separa.\n\nLa fila verde sí. Las tres características son altamente distintivas de la espástica y solo comunes en las demás, de modo que la respuesta es espástica. Por eso los colores importan más que el total: lea primero la fila verde.",
+              "Observe el puntaje diferencial: espástica, MNS unilateral e hipercinética quedan las tres en 3. El puntaje por sí solo no las separa.\n\nLos verdes sí. Las tres características son altamente distintivas de la espástica —las celdas verdes con xx— y solo comunes en las demás, de modo que la respuesta es espástica. Por eso los colores importan más que el total: cuente los verdes de una columna antes de leer su puntaje.",
           },
           {
             target: "custom-ratings",

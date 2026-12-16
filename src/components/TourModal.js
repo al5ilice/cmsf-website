@@ -132,6 +132,24 @@ function TourModal({ t, langCode = "en", applyDemo, demoIsSafe }) {
     track("tour_reopen", `Tool walkthrough reopened (${langCode})`);
   };
 
+  // Smooth scrolling is pleasant over a short hop and disorienting over a
+  // long one. The mode card sits near the top of the tool and the
+  // hide-unchecked button sits below the whole feature table — thousands of
+  // pixels apart — so a long jump is made instantly and only short ones are
+  // animated.
+  const scrollToTarget = useCallback(() => {
+    const el = resolveTarget(targetName);
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const travel = Math.abs(box.top + box.height / 2 - window.innerHeight / 2);
+    const behavior = travel > window.innerHeight * 2 ? "auto" : "smooth";
+    try {
+      el.scrollIntoView({ block: "center", behavior });
+    } catch {
+      el.scrollIntoView();
+    }
+  }, [targetName]);
+
   // The example's state is a function of how far through the walkthrough you
   // are, not a sequence of one-way actions, so stepping backwards unwinds it
   // as cleanly as stepping forwards.
@@ -142,7 +160,9 @@ function TourModal({ t, langCode = "en", applyDemo, demoIsSafe }) {
       if (steps[i] && steps[i].demo) want = steps[i].demo;
     }
     applyDemo(want);
-  }, [open, step, demoReady, applyDemo, steps]);
+    const settle = setTimeout(scrollToTarget, 90);
+    return () => clearTimeout(settle);
+  }, [open, step, demoReady, applyDemo, steps, scrollToTarget]);
 
   const next = useCallback(() => {
     if (step < total - 1) setStep(step + 1);
@@ -165,21 +185,7 @@ function TourModal({ t, langCode = "en", applyDemo, demoIsSafe }) {
     }
 
     const first = resolveTarget(targetName);
-    if (first) {
-      // Smooth scrolling is pleasant over a short hop and disorienting over a
-      // long one. The mode card sits near the top of the tool and the
-      // hide-unchecked button sits below the whole feature table — thousands
-      // of pixels apart — so a long jump is made instantly and only short
-      // ones are animated.
-      const box = first.getBoundingClientRect();
-      const travel = Math.abs(box.top + box.height / 2 - window.innerHeight / 2);
-      const behavior = travel > window.innerHeight * 2 ? "auto" : "smooth";
-      try {
-        first.scrollIntoView({ block: "center", behavior });
-      } catch {
-        first.scrollIntoView();
-      }
-    }
+    scrollToTarget();
 
     let raf = 0;
     let prev = "";
@@ -206,7 +212,7 @@ function TourModal({ t, langCode = "en", applyDemo, demoIsSafe }) {
     tick();
     if (nextRef.current) nextRef.current.focus();
     return () => cancelAnimationFrame(raf);
-  }, [open, targetName, step]);
+  }, [open, targetName, step, scrollToTarget]);
 
   // Escape closes; arrow keys move between steps.
   useEffect(() => {

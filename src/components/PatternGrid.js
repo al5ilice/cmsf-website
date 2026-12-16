@@ -121,8 +121,16 @@ function PatternGrid({ groups, headerKeys, abbrev = {}, counts, t }) {
       ))}
 
       {/* Totals, on the same seven columns so they read as the foot of the
-          grid: net score above, then common / distinguishing / unexpected. */}
-      <div style={GRID} className="bg-slate-900 text-white border-t-2 border-slate-700">
+          grid: net score above, then common / distinguishing / unexpected.
+          Carries data-tour="scorecard" deliberately: the desktop scorecard is
+          hidden below lg, so the walkthrough's two scoring steps would have
+          had nothing to point at on a phone. Both elements use the same name
+          and the tour spotlights whichever one is visible. */}
+      <div
+        data-tour="scorecard"
+        style={GRID}
+        className="bg-slate-900 text-white border-t-2 border-slate-700"
+      >
         <div className="px-3 py-2 self-center">
           <p className="text-[10px] font-black uppercase tracking-wider text-slate-300 leading-none">
             {t.mobileNetLabel}
