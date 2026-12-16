@@ -1,14 +1,14 @@
 {
   "files": {
-    "main.css": "/static/css/main.93ca1cb6.css",
-    "main.js": "/static/js/main.c01082c3.js",
+    "main.css": "/static/css/main.951cb9ee.css",
+    "main.js": "/static/js/main.5868a493.js",
     "static/media/greenmountain.webp": "/static/media/greenmountain.344cc910e26508442220.webp",
     "index.html": "/index.html",
-    "main.93ca1cb6.css.map": "/static/css/main.93ca1cb6.css.map",
-    "main.c01082c3.js.map": "/static/js/main.c01082c3.js.map"
+    "main.951cb9ee.css.map": "/static/css/main.951cb9ee.css.map",
+    "main.5868a493.js.map": "/static/js/main.5868a493.js.map"
   },
   "entrypoints": [
-    "static/css/main.93ca1cb6.css",
-    "static/js/main.c01082c3.js"
+    "static/css/main.951cb9ee.css",
+    "static/js/main.5868a493.js"
   ]
 }
