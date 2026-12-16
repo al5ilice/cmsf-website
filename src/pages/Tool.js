@@ -1,5 +1,5 @@
 import { FITI_ENABLED } from "../config/features";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Row from "../components/Row";
 import MobileFeature from "../components/MobileFeature";
@@ -255,6 +255,48 @@ function Tool({ lang = "en" }) {
     </div>
   );
 
+  // ---- Walkthrough worked example -------------------------------------
+  //
+  // The walkthrough can tick three features, reveal the pattern and collapse
+  // the unticked rows, so a clinician sees a real spastic pattern assemble
+  // rather than reading about one. Two rules make that safe:
+  //
+  //  1. It goes through handleToggle, exactly as a click does. Writing to
+  //     checkedItems directly would leave the scorecard counts stale, because
+  //     the counts are maintained by handleToggle rather than derived.
+  //  2. It only ever runs on an empty form (see isEmpty, checked by the
+  //     walkthrough before it starts) and it undoes itself on close, so it
+  //     cannot touch an assessment in progress.
+  //
+  // The feature keys live in the language bundle because the English and
+  // Spanish editions have separate data files with their own group and
+  // feature names. The diagnostic values behind them are identical, so the
+  // example reaches the same conclusion in both.
+  const demoApplied = useRef(false);
+  const demoFeatures = useMemo(
+    () => (t.tour && t.tour.demoFeatures) || [],
+    [t.tour]
+  );
+
+  const applyDemo = useCallback((state) => {
+    const wantFilled = state !== "none";
+    if (wantFilled !== demoApplied.current) {
+      demoFeatures.forEach(([groupName, charName]) => {
+        const data = charData[groupName] && charData[groupName][charName];
+        if (data) handleToggle(rowKey(groupName, charName), wantFilled, data);
+      });
+      demoApplied.current = wantFilled;
+    }
+    setShowHighlights(state === "reveal" || state === "hide");
+    setHidden(state === "hide");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [charData, demoFeatures]);
+
+  const demoIsSafe = useCallback(
+    () => demoFeatures.length > 0 && !Object.values(checkedItems).some(Boolean),
+    [checkedItems, demoFeatures]
+  );
+
   const charRows = Object.keys(charData).flatMap((groupName) => {
     const groupItems = Object.entries(charData[groupName]);
     const visibleItems = groupItems.filter(([name]) => !hidden || checkedItems[rowKey(groupName, name)]);
@@ -437,7 +479,7 @@ function Tool({ lang = "en" }) {
       ` }} />
       
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b-2 border-slate-100 pb-8 gap-6">
-        <div className="w-full md:w-80">
+        <div data-tour="patient-name" className="w-full md:w-80">
           <label className="block text-xs font-black uppercase text-slate-600 mb-1 tracking-widest">{t.patientName}</label>
           <input className="w-full border-b-2 border-slate-200 focus:border-sky-500 outline-none p-1 text-lg font-bold text-slate-900 print:border-none" type="text" placeholder={t.patientNamePlaceholder} />
         </div>
@@ -622,12 +664,12 @@ function Tool({ lang = "en" }) {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-20">
-          <div className="lg:col-span-1"><table className="border border-slate-700 w-full print:border-slate-800"><tbody>{customRows}</tbody></table></div>
+          <div data-tour="custom-ratings" className="lg:col-span-1"><table className="border border-slate-700 w-full print:border-slate-800"><tbody>{customRows}</tbody></table></div>
           <div className="lg:col-span-2"><textarea className="w-full border-2 border-slate-200 rounded-2xl p-6 min-h-[220px] outline-none print:border-slate-800" placeholder={t.observationsPlaceholder}></textarea></div>
         </div>
 
         {/* SCORECARD */}
-        <div className="hidden lg:block print:block mt-16 border-2 border-slate-800 rounded-2xl overflow-hidden shadow-2xl overflow-x-auto print:shadow-none print:border-slate-800">
+        <div data-tour="scorecard" className="hidden lg:block print:block mt-16 border-2 border-slate-800 rounded-2xl overflow-hidden shadow-2xl overflow-x-auto print:shadow-none print:border-slate-800">
           <table className="table-fixed text-center border-collapse w-full min-w-[920px] print:min-w-0">
             <thead><tr className="bg-slate-800 text-white text-xs font-black uppercase"><th colSpan={2} className="p-4 text-left pl-8 border border-slate-700 uppercase font-black">{t.scorecard}</th>{scorecardHeader}</tr></thead>
             <tbody>
@@ -640,7 +682,7 @@ function Tool({ lang = "en" }) {
         </div>
 
         {/* EPIC SMART PHRASE */}
-        <div className="mt-20 p-8 bg-slate-50 rounded-3xl border-2 border-slate-200 print:bg-white print:border-slate-400">
+        <div data-tour="documentation" className="mt-20 p-8 bg-slate-50 rounded-3xl border-2 border-slate-200 print:bg-white print:border-slate-400">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-8">
             <div className="flex flex-col gap-1 text-left">
               <h2 className="text-lg font-black text-slate-900 uppercase leading-none">{t.summaryTitle}</h2>
@@ -680,7 +722,12 @@ function Tool({ lang = "en" }) {
         </footer>
       </div>
 
-      <TourModal t={t.tour} langCode={L.code} />
+      <TourModal
+        t={t.tour}
+        langCode={L.code}
+        applyDemo={applyDemo}
+        demoIsSafe={demoIsSafe}
+      />
     </div>
   );
 }

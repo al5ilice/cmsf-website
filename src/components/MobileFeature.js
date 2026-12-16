@@ -48,6 +48,7 @@ function MobileFeature({
         <label className="flex items-center gap-3 flex-1 min-h-[56px] px-4 py-3 cursor-pointer">
           <input
             type="checkbox"
+            data-tour="feature-check"
             checked={isChecked}
             onChange={(e) => onToggle(e.target.checked)}
             className="w-6 h-6 rounded-md border-2 border-slate-500 text-sky-600 shrink-0"
@@ -66,6 +67,7 @@ function MobileFeature({
           aria-expanded={open}
           aria-label={definitionLabel}
           onClick={() => setOpen((o) => !o)}
+          data-tour="feature-info"
           className="w-14 shrink-0 border-l border-slate-200 text-slate-700 font-bold text-sm"
         >
           i

@@ -1,4 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  useMemo,
+} from "react";
 
 // Spotlight walkthrough of the scoring tool.
 //
@@ -18,7 +25,10 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 //     on the copy actually on screen at this width;
 //   - under 640px the card is pinned to the bottom of the screen, because an
 //     anchored card is unreadable on a phone and this tool gets heavy tablet
-//     and phone use.
+//     and phone use;
+//   - the spotlit control stays clickable and hoverable. The portal blocks the
+//     whole page; here several steps ask the clinician to try the control
+//     being described, so the click-blocker has a hole in it.
 //
 // The rect is tracked per animation frame rather than on scroll and resize.
 // That matters here: one of the spotlit controls hides unchecked rows, which
@@ -31,7 +41,7 @@ const TOUR_VERSION = "v1";
 const storageKeyFor = (code) => `cmsfTourSeen-tool-${code}-${TOUR_VERSION}`;
 
 const CARD_W = 360;
-const CARD_H = 300; // rough height, used only to decide where the card fits
+const CARD_H = 300; // starting estimate; the real height is measured below
 const SHEET_BELOW = 640;
 
 const track = (action, label) => {
@@ -56,13 +66,22 @@ const resolveTarget = (name) => {
   );
 };
 
-function TourModal({ t, langCode = "en" }) {
+function TourModal({ t, langCode = "en", applyDemo, demoIsSafe }) {
   const [open, setOpen] = useState(false);
+  // Whether the worked example may drive the page. Decided once, when the
+  // walkthrough opens, so that ticking the example's own features cannot
+  // later make it decide it is no longer safe.
+  const [demoReady, setDemoReady] = useState(false);
   const [step, setStep] = useState(0);
   const [rect, setRect] = useState(null);
   const nextRef = useRef(null);
+  const cardRef = useRef(null);
+  // The card's real height. Steps differ a lot in length, and placing a tall
+  // card with a guessed height pushes its buttons off the bottom of the
+  // screen where they cannot be clicked at all.
+  const [cardH, setCardH] = useState(CARD_H);
 
-  const steps = (t && t.steps) || [];
+  const steps = useMemo(() => (t && t.steps) || [], [t]);
   const total = steps.length;
   const storageKey = storageKeyFor(langCode);
   const current = steps[step];
@@ -75,12 +94,15 @@ function TourModal({ t, langCode = "en" }) {
     if (!total) return;
     try {
       if (!localStorage.getItem(storageKey)) {
+        setDemoReady(demoIsSafe ? demoIsSafe() : false);
         setOpen(true);
         track("tour_auto_open", `Tool walkthrough shown (${langCode})`);
       }
     } catch {
       /* no-op */
     }
+    // demoIsSafe is read once, at open time, on purpose.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey, langCode, total]);
 
   const remember = useCallback(() => {
@@ -95,17 +117,32 @@ function TourModal({ t, langCode = "en" }) {
     (reason) => {
       setOpen(false);
       setRect(null);
+      // Put the page back exactly as it was before the example ran.
+      if (demoReady && applyDemo) applyDemo("none");
       remember();
       track("tour_close", `${reason} at step ${step + 1} of ${total}`);
     },
-    [remember, step, total]
+    [remember, step, total, demoReady, applyDemo]
   );
 
   const reopen = () => {
     setStep(0);
+    setDemoReady(demoIsSafe ? demoIsSafe() : false);
     setOpen(true);
     track("tour_reopen", `Tool walkthrough reopened (${langCode})`);
   };
+
+  // The example's state is a function of how far through the walkthrough you
+  // are, not a sequence of one-way actions, so stepping backwards unwinds it
+  // as cleanly as stepping forwards.
+  useEffect(() => {
+    if (!open || !demoReady || !applyDemo) return;
+    let want = "none";
+    for (let i = 0; i <= step; i += 1) {
+      if (steps[i] && steps[i].demo) want = steps[i].demo;
+    }
+    applyDemo(want);
+  }, [open, step, demoReady, applyDemo, steps]);
 
   const next = useCallback(() => {
     if (step < total - 1) setStep(step + 1);
@@ -146,9 +183,13 @@ function TourModal({ t, langCode = "en" }) {
 
     let raf = 0;
     let prev = "";
+    let el = first;
     const tick = () => {
-      const el = resolveTarget(targetName);
-      const r = el ? el.getBoundingClientRect() : null;
+      let r = el && el.isConnected ? el.getBoundingClientRect() : null;
+      if (!r || (r.width === 0 && r.height === 0)) {
+        el = resolveTarget(targetName);
+        r = el ? el.getBoundingClientRect() : null;
+      }
       const key = r
         ? `${Math.round(r.top)}|${Math.round(r.left)}|${Math.round(
             r.width
@@ -178,6 +219,16 @@ function TourModal({ t, langCode = "en" }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close, next, back]);
+
+  // Measure the rendered card so the placement maths above can keep it, and
+  // its buttons, inside the viewport. No dependency array on purpose: the
+  // height changes with the step's text, and the 4px threshold stops the
+  // measurement from oscillating.
+  useLayoutEffect(() => {
+    if (!open || !cardRef.current) return;
+    const h = cardRef.current.offsetHeight;
+    if (h && Math.abs(h - cardH) > 4) setCardH(h);
+  }, [open, cardH, step, rect]);
 
   if (!total) return null;
 
@@ -212,20 +263,21 @@ function TourModal({ t, langCode = "en" }) {
     left: Math.max(16, vw / 2 - CARD_W / 2),
   };
   if (rect && !asSheet) {
+    const h = Math.min(cardH, vh - 32);
     const clampLeft = (l) => Math.min(Math.max(16, l), vw - CARD_W - 16);
+    const clampTop = (tp) => Math.min(Math.max(16, tp), Math.max(16, vh - h - 16));
     const below = rect.top + rect.height + 14;
-    if (below + CARD_H < vh) {
+    if (below + h < vh) {
       pos = { top: below, left: clampLeft(rect.left) };
-    } else if (rect.top - 14 - CARD_H > 0) {
-      pos = { top: rect.top - 14 - CARD_H, left: clampLeft(rect.left) };
+    } else if (rect.top - 14 - h > 0) {
+      pos = { top: rect.top - 14 - h, left: clampLeft(rect.left) };
     } else if (rect.left + rect.width + 14 + CARD_W < vw) {
-      pos = {
-        top: Math.min(Math.max(16, rect.top), vh - CARD_H - 16),
-        left: rect.left + rect.width + 14,
-      };
+      pos = { top: clampTop(rect.top), left: rect.left + rect.width + 14 };
     } else {
-      pos = { top: vh - CARD_H - 16, left: clampLeft(rect.left) };
+      pos = { top: clampTop(vh - h - 16), left: clampLeft(rect.left) };
     }
+    // Whatever branch ran, the card must end up fully on screen.
+    pos.top = clampTop(pos.top);
   }
 
   return (
@@ -236,9 +288,41 @@ function TourModal({ t, langCode = "en" }) {
         aria-modal="true"
         aria-labelledby="tour-step-title"
       >
-        {/* Blocks clicks on the page so people use the buttons, matching the
-            portal. Dismissal is still one keystroke or one button away. */}
-        <div className="absolute inset-0" />
+        {/* Blocks clicks on the rest of the page, but leaves a hole over the
+            spotlit control so it can actually be tried: the step explaining
+            the information button is pointless if the overlay eats the hover.
+            Four panels rather than one full-screen sheet, because the dim
+            itself is a box-shadow and cannot be clicked through. */}
+        {rect ? (
+          <>
+            <div
+              className="absolute left-0 right-0 top-0"
+              style={{ height: Math.max(0, rect.top - 6) }}
+            />
+            <div
+              className="absolute left-0 right-0 bottom-0"
+              style={{ top: rect.top + rect.height + 6 }}
+            />
+            <div
+              className="absolute left-0"
+              style={{
+                top: rect.top - 6,
+                width: Math.max(0, rect.left - 6),
+                height: rect.height + 12,
+              }}
+            />
+            <div
+              className="absolute right-0"
+              style={{
+                top: rect.top - 6,
+                left: rect.left + rect.width + 6,
+                height: rect.height + 12,
+              }}
+            />
+          </>
+        ) : (
+          <div className="absolute inset-0" />
+        )}
 
         {rect ? (
           <div
@@ -257,6 +341,7 @@ function TourModal({ t, langCode = "en" }) {
         )}
 
         <div
+          ref={cardRef}
           className={
             asSheet
               ? "absolute inset-x-3 bottom-3 rounded-2xl bg-white p-5 shadow-2xl border border-slate-300 max-h-[70vh] overflow-y-auto"
@@ -300,6 +385,12 @@ function TourModal({ t, langCode = "en" }) {
           <p className="mt-2 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
             {current.body}
           </p>
+
+          {current.demo && !demoReady && t.demoSkipped && (
+            <p className="mt-3 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs font-bold leading-relaxed text-amber-900">
+              {t.demoSkipped}
+            </p>
+          )}
 
           {/* Progress dots double as direct navigation between steps. */}
           <div

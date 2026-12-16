@@ -122,6 +122,7 @@ function Row({ rowData, isChecked, onToggle, showHighlights, definition, definit
               aria-expanded={defOpen}
               aria-label={definitionLabel}
               onClick={() => setDefOpen(o => !o)}
+              data-tour="feature-info"
               className="px-2 py-1 rounded-md bg-slate-100 text-[11px] text-slate-700 font-bold border border-slate-500 min-w-[28px] min-h-[28px]">i</button>
           </div>
         </div>
@@ -157,6 +158,7 @@ function Row({ rowData, isChecked, onToggle, showHighlights, definition, definit
       <td className="p-2 border border-slate-300 bg-inherit text-center">
         <input 
           type="checkbox" 
+          data-tour="feature-check"
           checked={isChecked} 
           onChange={(e) => onToggle(e.target.checked)}
           className="w-5 h-5 accent-sky-600 rounded cursor-pointer transition-transform group-hover:scale-110"

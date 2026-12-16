@@ -136,6 +136,15 @@ export const LANGS = {
         closeLabel: "Close walkthrough",
         reopenLabel: "Walkthrough",
         reopenTitle: "Reopen the walkthrough",
+        // Group and feature names as they appear in characteristics.json.
+        // All three are "highly distinguishing" for spastic dysarthria.
+        demoFeatures: [
+          ["Rate of Speech", "Slow rate of speech"],
+          ["Voice Quality and Respiration", "Strained"],
+          ["Expression", "Pseudobulbar Affect"],
+        ],
+        demoSkipped:
+          "You already have features ticked, so the example below is described rather than filled in — your ratings are left exactly as they are.",
         steps: [
           {
             title: "Score an evaluation, then compare it",
@@ -143,14 +152,22 @@ export const LANGS = {
               "The CMSF works in two passes. First you rate what you actually heard and saw, with no diagnostic cues on screen. Then you reveal how those features line up against the seven motor speech subtypes.\n\nThis walkthrough takes about a minute. You can reopen it any time from the button in the corner.",
           },
           {
+            target: "patient-name",
             title: "Nothing you type leaves this device",
             body:
               "Enter a name at the top if it helps you keep track. Everything stays in your browser — no account, nothing uploaded, nothing stored on a server. Closing the tab clears it.",
           },
           {
+            target: "feature-check",
             title: "Tick every deviant feature you observe",
             body:
-              "Work down the characteristics and mark what is present. The small information buttons beside each feature show its definition and the tasks recommended to elicit it.\n\nOn a phone or tablet the features appear as a scrollable list instead of the full grid.",
+              "Work down the characteristics and tick the box for each feature you judge to be present. Nothing counts toward the pattern until it is ticked.\n\nOn a phone or tablet the features appear as a scrollable list instead of the full grid.",
+          },
+          {
+            target: "feature-info",
+            title: "Open the i for a definition",
+            body:
+              "Every feature has a small information button beside it. Hover over it on a computer, or tap it on a phone or tablet, to see what the feature means and which tasks are recommended to elicit it.\n\nTry it now — the highlighted control stays usable while the walkthrough is open.",
           },
           {
             target: "mode-card",
@@ -159,23 +176,45 @@ export const LANGS = {
               "The tool opens in blind mode, with the diagnostic markers hidden. This is deliberate: seeing the expected pattern while you rate makes it harder to judge what is actually there.\n\nFinish your ratings before moving on.",
           },
           {
+            demo: "fill",
+            title: "A worked example: three features",
+            body:
+              "Three features have been ticked for you, the sort you might hear in a spastic dysarthria: a slow rate of speech, a strained voice, and pseudobulbar affect.\n\nNothing here is saved, and the example is cleared when you close the walkthrough.",
+          },
+          {
+            demo: "reveal",
             target: "mode-card",
             title: "Reveal the diagnostic pattern",
             body:
               "Now show the pattern. Each feature you ticked is marked as common, highly distinguishing, or unexpected for each subtype, and the scorecard totals a differential score across all seven.",
           },
           {
+            demo: "hide",
             target: "hide-unchecked",
             title: "Hide the rows you did not tick",
             body:
               "This collapses the grid down to the features you actually marked, so you are reading your own pattern rather than the whole feature list. The diagnostic columns stay where they are.\n\nPress it again to bring every row back. Nothing is erased either way.",
           },
           {
+            target: "scorecard",
+            title: "What the colours and marks mean",
+            body:
+              "Each ticked feature is marked for every subtype. xx on green is highly distinguishing — the feature points hard at that diagnosis. x on yellow is common, seen in that diagnosis but in others too. A dash on red is unexpected, and counts against the diagnosis. A blank cell is neutral.\n\nThe scorecard tallies each colour down the columns.",
+          },
+          {
+            target: "scorecard",
+            title: "Reading the result",
+            body:
+              "Watch the differential score: spastic, unilateral UMN and hyperkinetic all come out at 3. The net alone does not separate them.\n\nThe green row does. All three features are highly distinguishing for spastic and merely common elsewhere, so spastic is the answer. This is why the colours matter more than the total — read the green row first.",
+          },
+          {
+            target: "custom-ratings",
             title: "Add your own observations",
             body:
               "Below the grid you can record custom ratings — intelligibility, naturalness, efficiency — and write free-text clinical observations that carry through to the summary and the printed report.",
           },
           {
+            target: "documentation",
             title: "Take it into the chart",
             body:
               "The clinical summary assembles your findings into text you can copy straight into the medical record. Revise the closing impression to name the neural area, the diagnosis, and your severity estimate.\n\nGenerate PDF Report prints the whole assessment, grid included.",
@@ -313,6 +352,15 @@ export const LANGS = {
         closeLabel: "Cerrar el recorrido",
         reopenLabel: "Recorrido",
         reopenTitle: "Volver a abrir el recorrido",
+        // Nombres tal como aparecen en characteristics.es.json. Los tres son
+        // altamente distintivos de la disartria espástica.
+        demoFeatures: [
+          ["Velocidad del Habla", "Velocidad lenta del habla"],
+          ["Calidad Vocal y Respiración", "Tensión"],
+          ["Expresión emocional", "Afecto pseudobulbar (labilidad emocional)"],
+        ],
+        demoSkipped:
+          "Usted ya tiene características marcadas, así que el ejemplo se describe en lugar de completarse: sus valoraciones quedan intactas.",
         steps: [
           {
             title: "Evalúe primero, compare después",
@@ -320,14 +368,22 @@ export const LANGS = {
               "El CMSF trabaja en dos etapas. Primero usted valora lo que realmente escuchó y observó, sin claves diagnósticas en pantalla. Luego muestra cómo esas características se relacionan con los siete subtipos de trastornos motores del habla.\n\nEste recorrido toma alrededor de un minuto. Puede volver a abrirlo cuando quiera con el botón de la esquina.",
           },
           {
+            target: "patient-name",
             title: "Nada de lo que escriba sale de este dispositivo",
             body:
               "Escriba un nombre arriba si le ayuda a identificar la evaluación. Todo permanece en su navegador: sin cuenta, sin envíos, sin almacenamiento en un servidor. Al cerrar la pestaña se borra.",
           },
           {
+            target: "feature-check",
             title: "Marque cada característica alterada que observe",
             body:
-              "Recorra las características y marque las que estén presentes. Los botones de información junto a cada una muestran su definición y las tareas recomendadas para elicitarla.\n\nEn teléfono o tablet las características aparecen como una lista desplazable en lugar de la matriz completa.",
+              "Recorra las características y marque la casilla de cada una que considere presente. Nada se incorpora al patrón hasta que esté marcada.\n\nEn teléfono o tablet las características aparecen como una lista desplazable en lugar de la matriz completa.",
+          },
+          {
+            target: "feature-info",
+            title: "Abra la i para ver la definición",
+            body:
+              "Cada característica tiene un pequeño botón de información al lado. Pase el cursor sobre él en el computador, o tóquelo en teléfono o tablet, para ver qué significa la característica y qué tareas se recomiendan para elicitarla.\n\nPruébelo ahora: el control resaltado sigue funcionando mientras el recorrido está abierto.",
           },
           {
             target: "mode-card",
@@ -336,23 +392,45 @@ export const LANGS = {
               "La herramienta se abre en modo ciego, con los indicadores diagnósticos ocultos. Es intencional: ver el patrón esperado mientras valora dificulta juzgar lo que realmente está presente.\n\nTermine sus valoraciones antes de continuar.",
           },
           {
+            demo: "fill",
+            title: "Un ejemplo: tres características",
+            body:
+              "Se marcaron tres características por usted, del tipo que podría escuchar en una disartria espástica: velocidad lenta del habla, voz tensa y afecto pseudobulbar.\n\nNada de esto se guarda, y el ejemplo se borra al cerrar el recorrido.",
+          },
+          {
+            demo: "reveal",
             target: "mode-card",
             title: "Muestre el patrón diagnóstico",
             body:
               "Ahora muestre el patrón. Cada característica marcada aparece como común, altamente distintiva o inesperada para cada subtipo, y el resumen calcula un puntaje diferencial para los siete.",
           },
           {
+            demo: "hide",
             target: "hide-unchecked",
             title: "Oculte las filas que no marcó",
             body:
               "Esto reduce la matriz a las características que usted marcó, de modo que lee su propio patrón y no la lista completa. Las columnas diagnósticas se mantienen en su lugar.\n\nPresione de nuevo para volver a mostrar todas las filas. En ningún caso se borra nada.",
           },
           {
+            target: "scorecard",
+            title: "Qué significan los colores y las marcas",
+            body:
+              "Cada característica marcada se califica para cada subtipo. xx sobre verde es altamente distintiva: apunta con fuerza a ese diagnóstico. x sobre amarillo es común, presente en ese diagnóstico pero también en otros. Una raya sobre rojo es inesperada y resta. Una celda en blanco es neutra.\n\nEl resumen cuenta cada color por columna.",
+          },
+          {
+            target: "scorecard",
+            title: "Cómo leer el resultado",
+            body:
+              "Observe el puntaje diferencial: espástica, MNS unilateral e hipercinética quedan las tres en 3. El puntaje por sí solo no las separa.\n\nLa fila verde sí. Las tres características son altamente distintivas de la espástica y solo comunes en las demás, de modo que la respuesta es espástica. Por eso los colores importan más que el total: lea primero la fila verde.",
+          },
+          {
+            target: "custom-ratings",
             title: "Agregue sus propias observaciones",
             body:
               "Bajo la matriz puede registrar valoraciones propias —inteligibilidad, naturalidad, eficiencia— y escribir observaciones clínicas en texto libre, que pasan al resumen y al informe impreso.",
           },
           {
+            target: "documentation",
             title: "Llévelo a la ficha clínica",
             body:
               "El resumen clínico reúne sus hallazgos en un texto que puede copiar directamente a la ficha. Revise la impresión final para indicar el área neural, el diagnóstico y su estimación de severidad.\n\nGenerar informe en PDF imprime la evaluación completa, incluida la matriz.",
