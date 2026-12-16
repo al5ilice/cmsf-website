@@ -6,6 +6,7 @@ import MobileFeature from "../components/MobileFeature";
 import PatternGrid from "../components/PatternGrid";
 import MobileGroupHeader from "../components/MobileGroupHeader";
 import InfoTip from "../components/InfoTip";
+import TourModal from "../components/TourModal";
 import { getLang, rowKey, lookupDefinition, lookupLaterality } from "../i18n";
 
 // Helper for Google Analytics
@@ -30,6 +31,7 @@ const ModeCard = ({ showHighlights, setShowHighlights, t }) => {
 
   return (
     <div
+      data-tour="mode-card"
       className={`no-print flex flex-col justify-between gap-4 px-6 py-5 rounded-2xl border-2 shadow-sm transition-colors lg:w-[380px] shrink-0 ${
         revealed ? "bg-amber-50 border-amber-500" : "bg-white border-slate-400"
       }`}
@@ -598,6 +600,7 @@ function Tool({ lang = "en" }) {
             {showHighlights ? t.revealAction : t.blindAction}
           </button>
           <button 
+            data-tour="hide-unchecked"
             onClick={() => {
               trackEvent('toggle_view_mode', !hidden ? 'Switched to Compact View' : 'Switched to Full View');
               toggleHidden();
@@ -675,8 +678,9 @@ function Tool({ lang = "en" }) {
             Website by Frederick Linn (Frederick.Linn@colorado.edu).
           </p>
         </footer>
-      </div> 
+      </div>
 
+      <TourModal t={t.tour} langCode={L.code} />
     </div>
   );
 }

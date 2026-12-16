@@ -123,6 +123,66 @@ export const LANGS = {
       printStimuli: "Print Stimuli",
       clinicianNote: "Note for Clinician:",
       endOfAssessment: "End of Assessment",
+
+      // First-visit walkthrough of the scoring tool. Keep each step to one
+      // idea — people are reading this with a patient in front of them.
+      tour: {
+        eyebrow: "Walkthrough",
+        stepLabel: "Step {current} of {total}",
+        back: "Back",
+        next: "Next",
+        done: "Start assessing",
+        skip: "Skip the walkthrough",
+        closeLabel: "Close walkthrough",
+        reopenLabel: "Walkthrough",
+        reopenTitle: "Reopen the walkthrough",
+        steps: [
+          {
+            title: "Score an evaluation, then compare it",
+            body:
+              "The CMSF works in two passes. First you rate what you actually heard and saw, with no diagnostic cues on screen. Then you reveal how those features line up against the seven motor speech subtypes.\n\nThis walkthrough takes about a minute. You can reopen it any time from the button in the corner.",
+          },
+          {
+            title: "Nothing you type leaves this device",
+            body:
+              "Enter a name at the top if it helps you keep track. Everything stays in your browser — no account, nothing uploaded, nothing stored on a server. Closing the tab clears it.",
+          },
+          {
+            title: "Tick every deviant feature you observe",
+            body:
+              "Work down the characteristics and mark what is present. The small information buttons beside each feature show its definition and the tasks recommended to elicit it.\n\nOn a phone or tablet the features appear as a scrollable list instead of the full grid.",
+          },
+          {
+            target: "mode-card",
+            title: "Rate blind first",
+            body:
+              "The tool opens in blind mode, with the diagnostic markers hidden. This is deliberate: seeing the expected pattern while you rate makes it harder to judge what is actually there.\n\nFinish your ratings before moving on.",
+          },
+          {
+            target: "mode-card",
+            title: "Reveal the diagnostic pattern",
+            body:
+              "Now show the pattern. Each feature you ticked is marked as common, highly distinguishing, or unexpected for each subtype, and the scorecard totals a differential score across all seven.",
+          },
+          {
+            target: "hide-unchecked",
+            title: "Hide the rows you did not tick",
+            body:
+              "This collapses the grid down to the features you actually marked, so you are reading your own pattern rather than the whole feature list. The diagnostic columns stay where they are.\n\nPress it again to bring every row back. Nothing is erased either way.",
+          },
+          {
+            title: "Add your own observations",
+            body:
+              "Below the grid you can record custom ratings — intelligibility, naturalness, efficiency — and write free-text clinical observations that carry through to the summary and the printed report.",
+          },
+          {
+            title: "Take it into the chart",
+            body:
+              "The clinical summary assembles your findings into text you can copy straight into the medical record. Revise the closing impression to name the neural area, the diagnosis, and your severity estimate.\n\nGenerate PDF Report prints the whole assessment, grid included.",
+          },
+        ],
+      },
+
       // Smart-phrase scaffolding
       sp: {
         evaluation: "Evaluation: Colorado Motor Speech Framework (CMSF)",
@@ -240,6 +300,66 @@ export const LANGS = {
       printStimuli: "Imprimir estímulos",
       clinicianNote: "Nota para el clínico:",
       endOfAssessment: "Fin de la evaluación",
+
+      // Recorrido guiado de la primera visita. Mantener cada paso en una sola
+      // idea: se lee con la persona presente.
+      tour: {
+        eyebrow: "Recorrido guiado",
+        stepLabel: "Paso {current} de {total}",
+        back: "Atrás",
+        next: "Siguiente",
+        done: "Comenzar la evaluación",
+        skip: "Omitir el recorrido",
+        closeLabel: "Cerrar el recorrido",
+        reopenLabel: "Recorrido",
+        reopenTitle: "Volver a abrir el recorrido",
+        steps: [
+          {
+            title: "Evalúe primero, compare después",
+            body:
+              "El CMSF trabaja en dos etapas. Primero usted valora lo que realmente escuchó y observó, sin claves diagnósticas en pantalla. Luego muestra cómo esas características se relacionan con los siete subtipos de trastornos motores del habla.\n\nEste recorrido toma alrededor de un minuto. Puede volver a abrirlo cuando quiera con el botón de la esquina.",
+          },
+          {
+            title: "Nada de lo que escriba sale de este dispositivo",
+            body:
+              "Escriba un nombre arriba si le ayuda a identificar la evaluación. Todo permanece en su navegador: sin cuenta, sin envíos, sin almacenamiento en un servidor. Al cerrar la pestaña se borra.",
+          },
+          {
+            title: "Marque cada característica alterada que observe",
+            body:
+              "Recorra las características y marque las que estén presentes. Los botones de información junto a cada una muestran su definición y las tareas recomendadas para elicitarla.\n\nEn teléfono o tablet las características aparecen como una lista desplazable en lugar de la matriz completa.",
+          },
+          {
+            target: "mode-card",
+            title: "Valore primero en modo ciego",
+            body:
+              "La herramienta se abre en modo ciego, con los indicadores diagnósticos ocultos. Es intencional: ver el patrón esperado mientras valora dificulta juzgar lo que realmente está presente.\n\nTermine sus valoraciones antes de continuar.",
+          },
+          {
+            target: "mode-card",
+            title: "Muestre el patrón diagnóstico",
+            body:
+              "Ahora muestre el patrón. Cada característica marcada aparece como común, altamente distintiva o inesperada para cada subtipo, y el resumen calcula un puntaje diferencial para los siete.",
+          },
+          {
+            target: "hide-unchecked",
+            title: "Oculte las filas que no marcó",
+            body:
+              "Esto reduce la matriz a las características que usted marcó, de modo que lee su propio patrón y no la lista completa. Las columnas diagnósticas se mantienen en su lugar.\n\nPresione de nuevo para volver a mostrar todas las filas. En ningún caso se borra nada.",
+          },
+          {
+            title: "Agregue sus propias observaciones",
+            body:
+              "Bajo la matriz puede registrar valoraciones propias —inteligibilidad, naturalidad, eficiencia— y escribir observaciones clínicas en texto libre, que pasan al resumen y al informe impreso.",
+          },
+          {
+            title: "Llévelo a la ficha clínica",
+            body:
+              "El resumen clínico reúne sus hallazgos en un texto que puede copiar directamente a la ficha. Revise la impresión final para indicar el área neural, el diagnóstico y su estimación de severidad.\n\nGenerar informe en PDF imprime la evaluación completa, incluida la matriz.",
+          },
+        ],
+      },
+
       sp: {
         evaluation:
           "Evaluación: Colorado Motor Speech Framework (CMSF) — adaptación al español de Chile",
